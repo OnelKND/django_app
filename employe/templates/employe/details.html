@@ -1,0 +1,35 @@
+{% extends "employe/base.html" %} {% block content %}
+<div class="w-full bg-base-200">
+    <div class="flex items-center gap-6 mb-6">
+        {% if employe.photo %}
+        <img src="{{ employe.photo.url }}" alt="{{ employe.nom }}" class="w-32 h-32 rounded-full object-cover">
+        {% else %}
+        <div class="w-32 h-32 rounded-full bg-base-300 flex items-center justify-center">
+            <span class="text-4xl">{{ employe.nom|slice:":1" }}</span>
+        </div>
+        {% endif %}
+
+        <div>
+            <h1 class="text-2xl font-bold">{{ employe.nom }}</h1>
+            <p class="text-lg text-base-content/70">{{ employe.poste }}</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="p-4 bg-base-100 rounded-lg">
+            <p class="text-sm text-base-content/50">Email</p>
+            <p class="text-lg font-medium">{{ employe.email }}</p>
+        </div>
+        <div class="p-4 bg-base-100 rounded-lg">
+            <p class="text-sm text-base-content/50">Salaire</p>
+            <p class="text-lg font-medium">{{ employe.salaire }} $</p>
+        </div>
+    </div>
+
+    <div class="flex gap-2">
+        <a href="{% url 'modifier_employe' employe.id %}" class="btn btn-primary">Modifier</a>
+        <a href="{% url 'supprimer_employe' employe.id %}" class="btn btn-error">Supprimer</a>
+        <a href="{% url 'liste_employes' %}" class="btn btn-ghost">Retour à la liste</a>
+    </div>
+</div>
+{% endblock %}

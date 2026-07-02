@@ -1,0 +1,72 @@
+{% extends "employe/base.html" %} {% block content %}
+<div class="w-full bg-base-200">
+    <!-- Recherche et boutons -->
+    <div class="mb-4 space-y-2">
+        <form method="get" class="flex gap-2">
+            <input type="text" name="q" value="{{ search_query }}" placeholder="Rechercher par nom, email, poste..." class="input input-bordered flex-1">
+            <button type="submit" class="btn btn-primary">Rechercher</button>
+            {% if search_query %}
+            <a href="{% url 'liste_employes' %}" class="btn btn-ghost">Effacer</a>
+            {% endif %}
+        </form>
+
+        <div class="flex gap-2">
+            <a href="{% url 'ajouter_employe' %}" class="btn btn-primary flex-1">Ajouter un employé</a>
+            <a href="{% url 'exporter_csv' %}" class="btn btn-secondary">Exporter CSV</a>
+        </div>
+    </div>
+
+    <!-- Résultats -->
+    <div class="space-y-4 w-full">
+        {% if employes %}
+        {% for emp in employes %}
+        <div class="p-4 bg-base-100 rounded-lg w-full flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                {% if emp.photo %}
+                <img src="{{ emp.photo.url }}" alt="{{ emp.nom }}" class="w-12 h-12 rounded-full object-cover">
+                {% else %}
+                <div class="w-12 h-12 rounded-full bg-base-300 flex items-center justify-center">
+                    <span class="text-lg font-bold">{{ emp.nom|slice:":1" }}</span>
+                </div>
+                {% endif %}
+                <div class="space-y-1">
+                    <a href="{% url 'details_employe' emp.id %}" class="font-bold text-lg hover:text-primary">{{ emp.nom }}</a>
+                    <p class="badge badge-soft badge-primary text-xs">{{ emp.email }}</p>
+                    <div class="flex gap-2">
+                        <p class="badge badge-soft badge-primary text-xs">{{ emp.poste }}</p>
+                        <p class="badge badge-dash badge-primary text-xs">{{ emp.salaire }} $</p>
+                    </div>
+                </div>
+            </div>
+            <div class="space-x-2">
+                <a href="{% url 'details_employe' emp.id %}" class="btn btn-primary btn-sm">Détails</a>
+                <a href="{% url 'modifier_employe' emp.id %}" class="btn btn-primary btn-sm">Modifier</a>
+                <a href="{% url 'supprimer_employe' emp.id %}" class="btn btn-primary btn-soft btn-sm">Supprimer</a>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="text-center p-8">
+            <p class="text-base-content/50">Aucun employé trouvé.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if employes.has_other_pages %}
+    <div class="flex justify-center gap-2 mt-4">
+        {% if employes.has_previous %}
+        <a href="?page=1{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-sm">«</a>
+        <a href="?page={{ employes.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-sm">‹</a>
+        {% endif %}
+
+        <span class="btn btn-ghost btn-sm">Page {{ employes.number }} / {{ employes.paginator.num_pages }}</span>
+
+        {% if employes.has_next %}
+        <a href="?page={{ employes.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-sm">›</a>
+        <a href="?page={{ employes.paginator.num_pages }}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-sm">»</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
